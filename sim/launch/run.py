@@ -8,7 +8,9 @@ from generate_model import (
     generate_model
 )
 
-WORLD_PATH = ROOT / "sim" / "worlds" / "test.sdf"
+from pathlib import Path
+
+WORLD_PATH = ROOT / "sim" / "worlds" / "empty.sdf"
 MODEL_PATH = ROOT / "sim" / "models"
 
 
