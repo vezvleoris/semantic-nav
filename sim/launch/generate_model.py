@@ -53,11 +53,6 @@ def build_params(robot):
     # Geometry
     left_wheel_y = wheel_separation / 2
     right_wheel_y = -wheel_separation / 2
-    base_z = wheel_radius
-
-    # Local coordinates
-    com_local_z = com_height - base_z
-    camera_local_z = camera_height - base_z
 
     # Time step
     control_dt = 1.0 / control_hz
@@ -81,9 +76,6 @@ def build_params(robot):
     "simulation_hz": simulation_hz,
     "left_wheel_y": left_wheel_y,
     "right_wheel_y": right_wheel_y,
-    "base_z": base_z,
-    "com_local_z": com_local_z,
-    "camera_local_z": camera_local_z,
     "control_dt": control_dt,
     "simulation_dt": simulation_dt
 }
