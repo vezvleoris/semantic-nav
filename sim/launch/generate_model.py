@@ -88,6 +88,12 @@ def build_params(robot):
     "simulation_dt": simulation_dt
 }
 
+def generate_model(params):
+    template = Template(TEMPLATE_PATH.read_text())
+
+    model = template.substitute(params)
+
+    OUTPUT_PATH.write_text(model)
 
 
 # 파라미터 로딩 테스트용 (실행: python3 launch/generate_model.py)
