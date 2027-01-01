@@ -1,0 +1,37 @@
+robot:
+  geometry:
+    length: 0.30
+    width: 0.25
+    wheel_radius: 0.0425
+    wheel_separation: 0.25
+
+  dynamics:
+    mass: 3.0
+    inertia_z: 0.04
+    center_of_mass_height: 0.15
+    friction_coefficient: 0.5
+    gravity: 9.81
+
+  motor:
+    rated_voltage: 12.0
+    gear_ratio: 50.0
+    no_load_rpm: 100.0
+
+  encoder:
+    motor_counts_per_rev: 44
+    wheel_counts_per_rev: 2200
+
+  limits:
+    max_linear_velocity: 0.30
+    max_angular_velocity: 1.0
+    max_linear_acceleration: 0.30
+    max_angular_acceleration: 1.0
+
+  camera:
+    mounting_height: 0.60
+
+  control:
+    frequency_hz: 50
+
+  simulation:
+    frequency_hz: 100
