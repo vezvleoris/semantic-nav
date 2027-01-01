@@ -8,7 +8,7 @@ robot:
   dynamics:
     mass: 3.0
     inertia_z: 0.04
-    center_of_mass_height: 0.15
+    center_of_mass_height: 0.15 # base_link 기준
     friction_coefficient: 0.5
     gravity: 9.81
 
@@ -28,7 +28,7 @@ robot:
     max_angular_acceleration: 1.0
 
   camera:
-    mounting_height: 0.60
+    mounting_height: 0.60 # base_link 기준 
 
   control:
     frequency_hz: 50
