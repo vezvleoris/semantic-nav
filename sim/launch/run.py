@@ -22,6 +22,7 @@ def main():
 
     # 2. Gazebo 모델 탐색 경로 설정
     env = os.environ.copy()
+    env["GZ_PARTITION"] = "semantic_nav" # 기본 Gazebo 서버와 내 시뮬레이션의 통신 영역 분리
 
     env["GZ_SIM_RESOURCE_PATH"] = (
         str(MODEL_PATH)
