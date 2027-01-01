@@ -1,96 +1,243 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <model name="semantic_robot">
-    <link name="base_link">
-      <!-- Base frame at wheel axle; inertial pose is the chassis COM. -->
-      <pose>0 0 ${wheel_radius} 0 0 0</pose>
-      <inertial>
-        <pose>${body_com_x} 0 ${body_com_local_z} 0 0 0</pose>
-        <mass>${body_mass}</mass>
-        <inertia>
-          <ixx>${body_ixx}</ixx>
-          <iyy>${body_iyy}</iyy>
-          <izz>${body_izz}</izz>
-        </inertia>
-      </inertial>
-      <collision name="chassis">
-        <pose>0 0 ${chassis_local_z} 0 0 0</pose>
-        <geometry><box><size>${length} ${width} ${chassis_height}</size></box></geometry>
-      </collision>
-      <visual name="chassis">
-        <pose>0 0 ${chassis_local_z} 0 0 0</pose>
-        <geometry><box><size>${length} ${width} ${chassis_height}</size></box></geometry>
-        <material><ambient>0.12 0.28 0.45 1</ambient><diffuse>0.15 0.35 0.65 1</diffuse></material>
-      </visual>
-      <visual name="mast">
-        <pose>0 0 ${mast_local_z} 0 0 0</pose>
-        <geometry><cylinder><radius>0.012</radius><length>${mast_length}</length></cylinder></geometry>
-      </visual>
-      <visual name="camera_housing">
-        <pose>${camera_x} 0 ${camera_local_z} 0 0 0</pose>
-        <geometry><box><size>0.035 0.060 0.035</size></box></geometry>
-        <material><ambient>0.05 0.05 0.05 1</ambient></material>
-      </visual>
-      <sensor name="rgb_camera" type="camera">
-        <pose>${camera_x} 0 ${camera_local_z} 0 0 0</pose>
-        <topic>/camera/image</topic>
-        <always_on>true</always_on>
-        <update_rate>${camera_fps}</update_rate>
-        <camera>
-          <horizontal_fov>${camera_fov}</horizontal_fov>
-          <image><width>${camera_width}</width><height>${camera_height_px}</height><format>R8G8B8</format></image>
-          <clip><near>0.05</near><far>20</far></clip>
-        </camera>
-      </sensor>
-    </link>
+    <model name="2wd">
 
-    ${wheel_links_and_joints}
+        <!-- Base Link -->
+        <link name="base_link">
+            <pose>0 0 0 0 0 0</pose>
 
-    <link name="caster">
-      <pose>${caster_x} 0 ${caster_radius} 0 0 0</pose>
-      <inertial>
-        <mass>${caster_mass}</mass>
-        <inertia><ixx>${caster_i}</ixx><iyy>${caster_i}</iyy><izz>${caster_i}</izz></inertia>
-      </inertial>
-      <collision name="collision">
-        <geometry><sphere><radius>${caster_radius}</radius></sphere></geometry>
-        <surface><friction><ode><mu>${friction}</mu><mu2>${friction}</mu2></ode></friction></surface>
-      </collision>
-      <visual name="visual"><geometry><sphere><radius>${caster_radius}</radius></sphere></geometry></visual>
-    </link>
-    <joint name="caster_joint" type="ball">
-      <parent>base_link</parent><child>caster</child>
-    </joint>
+            <inertial>
+                <pose>0 0 ${com_height} 0 0 0</pose>
+                <mass>${mass}</mass>
+                <inertia>
+                    <ixx>${inertia_z}</ixx>
+                    <iyy>${inertia_z}</iyy>
+                    <izz>${inertia_z}</izz>
+                </inertia>
+            </inertial>
 
-    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      <left_joint>left_wheel_joint</left_joint>
-      <right_joint>right_wheel_joint</right_joint>
-      <wheel_radius>${wheel_radius}</wheel_radius>
-      <wheel_separation>${wheel_separation}</wheel_separation>
-      <min_linear_velocity>-${max_v}</min_linear_velocity>
-      <max_linear_velocity>${max_v}</max_linear_velocity>
-      <min_angular_velocity>-${max_w}</min_angular_velocity>
-      <max_angular_velocity>${max_w}</max_angular_velocity>
-      <min_linear_acceleration>-${max_a}</min_linear_acceleration>
-      <max_linear_acceleration>${max_a}</max_linear_acceleration>
-      <min_angular_acceleration>-${max_alpha}</min_angular_acceleration>
-      <max_angular_acceleration>${max_alpha}</max_angular_acceleration>
-      <topic>/cmd_vel</topic>
-      <odom_topic>/odom</odom_topic>
-      <odom_publish_frequency>${control_hz}</odom_publish_frequency>
-    </plugin>
+            <collision name="body_collision">
+                <pose>0 0 ${wheel_radius} 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>${length} ${width} ${wheel_radius}</size>
+                    </box>
+                </geometry>
+            </collision>
 
-    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
-      <joint_name>left_wheel_joint</joint_name><joint_name>right_wheel_joint</joint_name>
-      <topic>/wheel/joint_state</topic>
-      <update_rate>${control_hz}</update_rate>
-    </plugin>
+            <visual name="body_visual">
+                <pose>0 0 ${wheel_radius} 0 0 0</pose>
+                <geometry>
+                    <box>
+                        <size>${length} ${width} ${wheel_radius}</size>
+                    </box>
+                </geometry>
+            </visual>
 
-    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
-      <publish_link_pose>false</publish_link_pose>
-      <publish_model_pose>true</publish_model_pose>
-      <topic>/ground_truth/pose</topic>
-      <update_frequency>${control_hz}</update_frequency>
-    </plugin>
-  </model>
+            <!-- Camera -->
+            <sensor name="rgb_camera" type="camera">
+                <pose>0 0 ${camera_height} 0 0 0</pose>
+                <topic>/camera/image</topic>
+                <always_on>true</always_on>
+                <update_rate>${control_hz}</update_rate>
+
+                <camera>
+                    <horizontal_fov>1.047</horizontal_fov>
+                    <image>
+                        <width>320</width>
+                        <height>240</height>
+                        <format>R8G8B8</format>
+                    </image>
+                    <clip>
+                        <near>0.1</near>
+                        <far>100</far>
+                    </clip>
+                </camera>
+            </sensor>
+        </link>
+
+        <!-- Left Wheel -->
+        <link name="left_wheel">
+            <pose>0 ${left_wheel_y} 0 -1.570796 0 0</pose>
+
+            <inertial>
+                <mass>0.01</mass>
+                <inertia>
+                    <ixx>0.00001</ixx>
+                    <iyy>0.00001</iyy>
+                    <izz>0.00001</izz>
+                </inertia>
+            </inertial>
+
+            <collision name="collision">
+                <geometry>
+                    <cylinder>
+                        <radius>${wheel_radius}</radius>
+                        <length>${wheel_radius}</length>
+                    </cylinder>
+                </geometry>
+                <surface>
+                    <friction>
+                        <ode>
+                            <mu>${friction}</mu>
+                            <mu2>${friction}</mu2>
+                        </ode>
+                    </friction>
+                </surface>
+            </collision>
+
+            <visual name="visual">
+                <geometry>
+                    <cylinder>
+                        <radius>${wheel_radius}</radius>
+                        <length>${wheel_radius}</length>
+                    </cylinder>
+                </geometry>
+            </visual>
+        </link>
+
+        <!-- Right Wheel -->
+        <link name="right_wheel">
+            <pose>0 ${right_wheel_y} 0 -1.570796 0 0</pose>
+
+            <inertial>
+                <mass>0.01</mass>
+                <inertia>
+                    <ixx>0.00001</ixx>
+                    <iyy>0.00001</iyy>
+                    <izz>0.00001</izz>
+                </inertia>
+            </inertial>
+
+            <collision name="collision">
+                <geometry>
+                    <cylinder>
+                        <radius>${wheel_radius}</radius>
+                        <length>${wheel_radius}</length>
+                    </cylinder>
+                </geometry>
+                <surface>
+                    <friction>
+                        <ode>
+                            <mu>${friction}</mu>
+                            <mu2>${friction}</mu2>
+                        </ode>
+                    </friction>
+                </surface>
+            </collision>
+
+            <visual name="visual">
+                <geometry>
+                    <cylinder>
+                        <radius>${wheel_radius}</radius>
+                        <length>${wheel_radius}</length>
+                    </cylinder>
+                </geometry>
+            </visual>
+        </link>
+
+        <!-- Wheel Joints -->
+        <joint name="left_wheel_joint" type="revolute">
+            <parent>base_link</parent>
+            <child>left_wheel</child>
+            <axis>
+                <xyz>0 0 1</xyz>
+            </axis>
+        </joint>
+
+        <joint name="right_wheel_joint" type="revolute">
+            <parent>base_link</parent>
+            <child>right_wheel</child>
+            <axis>
+                <xyz>0 0 1</xyz>
+            </axis>
+        </joint>
+
+        <!-- Caster -->
+        <link name="caster">
+            <pose>-0.10 0 0 0 0 0</pose>
+
+            <inertial>
+                <mass>0.01</mass>
+                <inertia>
+                    <ixx>0.00001</ixx>
+                    <iyy>0.00001</iyy>
+                    <izz>0.00001</izz>
+                </inertia>
+            </inertial>
+
+            <collision name="collision">
+                <geometry>
+                    <sphere>
+                        <radius>${wheel_radius}</radius>
+                    </sphere>
+                </geometry>
+            </collision>
+
+            <visual name="visual">
+                <geometry>
+                    <sphere>
+                        <radius>${wheel_radius}</radius>
+                    </sphere>
+                </geometry>
+            </visual>
+        </link>
+
+        <joint name="caster_joint" type="ball">
+            <parent>base_link</parent>
+            <child>caster</child>
+        </joint>
+
+        <!-- Differential Drive -->
+        <plugin
+            filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+
+            <left_joint>left_wheel_joint</left_joint>
+            <right_joint>right_wheel_joint</right_joint>
+
+            <wheel_radius>${wheel_radius}</wheel_radius>
+            <wheel_separation>${wheel_separation}</wheel_separation>
+
+            <min_linear_velocity>-${max_v}</min_linear_velocity>
+            <max_linear_velocity>${max_v}</max_linear_velocity>
+
+            <min_angular_velocity>-${max_w}</min_angular_velocity>
+            <max_angular_velocity>${max_w}</max_angular_velocity>
+
+            <min_linear_acceleration>-${max_a}</min_linear_acceleration>
+            <max_linear_acceleration>${max_a}</max_linear_acceleration>
+
+            <min_angular_acceleration>-${max_alpha}</min_angular_acceleration>
+            <max_angular_acceleration>${max_alpha}</max_angular_acceleration>
+
+            <topic>/cmd_vel</topic>
+            <odom_topic>/odom</odom_topic>
+
+            <odom_publish_frequency>${control_hz}</odom_publish_frequency>
+        </plugin>
+
+        <!-- Wheel State -->
+        <plugin
+            filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+
+            <joint_name>left_wheel_joint</joint_name>
+            <joint_name>right_wheel_joint</joint_name>
+            <topic>/wheel/joint_state</topic>
+            <update_rate>${control_hz}</update_rate>
+        </plugin>
+
+        <!-- Ground Truth -->
+        <plugin
+            filename="gz-sim-pose-publisher-system"
+            name="gz::sim::systems::PosePublisher">
+
+            <publish_link_pose>false</publish_link_pose>
+            <publish_model_pose>true</publish_model_pose>
+            <topic>/ground_truth/pose</topic>
+            <update_frequency>${control_hz}</update_frequency>
+        </plugin>
+
+    </model>
 </sdf>
